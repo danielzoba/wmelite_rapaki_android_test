@@ -1,25 +1,11 @@
 package android.os.storage;
 
-public class StorageManager {
+public abstract class StorageManager {
 
-	public boolean mountObb(String mainObbFile, String key, OnObbStateChangeListener mountListener) {
-		System.out.println("mountObb: " + mainObbFile);
-		
-		return true;
-	}
+	public abstract boolean mountObb(String mainObbFile, String key, OnObbStateChangeListener mountListener);
 
-	public String getMountedObbPath(String path) {
-		System.out.println("getMountedObbPath: " + path);
-		
+	public abstract String getMountedObbPath(String path);
 
-		return null;
-	}
-
-	public boolean unmountObb(String rawPath, boolean force, OnObbStateChangeListener mountListener) {
-		System.out.println("unmountObb: " + rawPath);
-		
-		
-		return true;
-	}
-
+	public abstract boolean unmountObb(String rawPath, boolean force, OnObbStateChangeListener mountListener);
+	
 }

@@ -21,7 +21,7 @@ public class TestExpansionFileManager {
 		
 
 		
-		e.startNewMount(new Context(), mainObbFile, patchObbFile, mainThreadRunHandler);
+		e.startNewMount(new Context(new StorageManagerImpl()), mainObbFile, patchObbFile, mainThreadRunHandler);
 		
 	}
 	

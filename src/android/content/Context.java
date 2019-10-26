@@ -4,11 +4,16 @@ import android.os.storage.StorageManager;
 
 public class Context {
 
-	public static final int STORAGE_SERVICE = 5;
+	public static final String STORAGE_SERVICE = "storage";
 
-	private static final StorageManager stMgr = new StorageManager();
+	private final StorageManager stMgr;
 	
-	public Object getSystemService(int service) {
+	public Context(StorageManager stMgrImpl)
+	{
+		stMgr = stMgrImpl;
+	}
+	
+	public Object getSystemService(String service) {
 		switch (service)
 		{
 		case STORAGE_SERVICE:
