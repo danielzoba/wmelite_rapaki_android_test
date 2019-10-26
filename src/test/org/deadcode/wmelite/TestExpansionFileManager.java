@@ -4,6 +4,7 @@ import org.deadcode.wmelite.ExpansionFileManager;
 
 import android.content.Context;
 import android.os.Handler;
+import android.os.storage.StorageManager;
 
 public class TestExpansionFileManager {
 
@@ -19,9 +20,9 @@ public class TestExpansionFileManager {
 	{
 		ExpansionFileManager e = new ExpansionFileManager();
 		
-
+		StorageManager stMgr = new StorageManagerImpl(mainObbFile, patchObbFile);
 		
-		e.startNewMount(new Context(new StorageManagerImpl()), mainObbFile, patchObbFile, mainThreadRunHandler);
+		e.startNewMount(new Context(stMgr), mainObbFile, patchObbFile, mainThreadRunHandler);
 		
 	}
 	
