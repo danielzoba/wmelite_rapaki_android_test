@@ -1,10 +1,7 @@
 package android.os;
 
-public class Handler {
+public abstract class Handler {
 
-	public void sendEmptyMessage(int i) {
-		// TODO Auto-generated method stub
-		
-	}
+	public abstract void sendEmptyMessage(int i);
 
 }

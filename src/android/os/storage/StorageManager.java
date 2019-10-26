@@ -2,19 +2,24 @@ package android.os.storage;
 
 public class StorageManager {
 
-	public boolean mountObb(String mainObbFile, Object object, OnObbStateChangeListener mountListener) {
-		// TODO Auto-generated method stub
-		return false;
+	public boolean mountObb(String mainObbFile, String key, OnObbStateChangeListener mountListener) {
+		System.out.println("mountObb: " + mainObbFile);
+		
+		return true;
 	}
 
 	public String getMountedObbPath(String path) {
-		// TODO Auto-generated method stub
+		System.out.println("getMountedObbPath: " + path);
+		
+
 		return null;
 	}
 
-	public boolean unmountObb(String rawPath, boolean b, OnObbStateChangeListener mountListener) {
-		// TODO Auto-generated method stub
-		return false;
+	public boolean unmountObb(String rawPath, boolean force, OnObbStateChangeListener mountListener) {
+		System.out.println("unmountObb: " + rawPath);
+		
+		
+		return true;
 	}
 
 }

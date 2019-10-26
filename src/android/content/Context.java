@@ -8,8 +8,15 @@ public class Context {
 
 	private static final StorageManager stMgr = new StorageManager();
 	
-	public StorageManager getSystemService(int storageService) {
-		return stMgr;
+	public Object getSystemService(int service) {
+		switch (service)
+		{
+		case STORAGE_SERVICE:
+			return stMgr;
+		default:
+			assert false;
+			return null;
+		}
 	}
 
 }
