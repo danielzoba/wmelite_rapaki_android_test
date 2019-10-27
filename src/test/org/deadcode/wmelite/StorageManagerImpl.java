@@ -2,6 +2,7 @@ package test.org.deadcode.wmelite;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 
 import android.os.storage.OnObbStateChangeListener;
 import android.os.storage.StorageManager;
@@ -14,7 +15,9 @@ public class StorageManagerImpl extends StorageManager {
 	
 	private final HashMap<String,String> mounts; 
 	
-	private final ArrayList<Thread> mountThreads;
+	private final ArrayList<MountThread> mountThreads;
+	
+	private final ArrayList<UmountThread> umountThreads;
 	
 	public StorageManagerImpl(String mainFile, String patchFile)
 	{
@@ -22,7 +25,8 @@ public class StorageManagerImpl extends StorageManager {
 		this.patchFile = patchFile;
 		
 		mounts = new HashMap<String,String>();
-		mountThreads = new ArrayList<Thread>();
+		mountThreads = new ArrayList<MountThread>();
+		umountThreads = new ArrayList<UmountThread>();
 	}
 	
 	public boolean mountObb(String fileName, String key, OnObbStateChangeListener mountListener) {
@@ -31,24 +35,68 @@ public class StorageManagerImpl extends StorageManager {
 		assert (key == null);
 		assert (mountListener != null);
 		
+		for (Iterator<MountThread> iter = mountThreads.iterator() ; iter.hasNext(); )
+		{
+			MountThread t = iter.next();
+			
+			if (t.getThreadIdentifier().equals(fileName))
+			{
+				if (t.isAlive())
+				{
+					System.out.println("Not starting another mount thread while one is in progress!");
+					return false;
+				}
+				else
+				{
+					iter.remove();
+				}
+			}
+		}
+		
+		MountThread t = new MountThread(fileName, mountListener);
+		mountThreads.add(t);
+		t.start();
+		
 		return true;
 	}
 
-	public String getMountedObbPath(String rawPath) {
-		System.out.println("getMountedObbPath: " + rawPath);
+	public String getMountedObbPath(String fileName) {
+		System.out.println("getMountedObbPath: " + fileName);
 		
-		String val = mounts.get(rawPath);
-		
-		assert (val != null);
-		
+		String val = mounts.get(fileName);
+
+		// returning null is ok if there is no mount
 		return val;
 	}
 
-	public boolean unmountObb(String rawPath, boolean force, OnObbStateChangeListener mountListener) {
-		System.out.println("unmountObb: " + rawPath);
+	public boolean unmountObb(String fileName, boolean force, OnObbStateChangeListener umountListener) {
+		System.out.println("unmountObb: " + fileName);
 		
 		assert (force == false);
+		assert(umountListener != null);
 		
+		for (Iterator<UmountThread> iter = umountThreads.iterator() ; iter.hasNext(); )
+		{
+			UmountThread t = iter.next();
+			
+			if (t.getThreadIdentifier().equals(fileName))
+			{
+				if (t.isAlive())
+				{
+					System.out.println("Not starting another umount thread while one is in progress!");
+					return false;
+				}
+				else
+				{
+					iter.remove();
+				}
+			}
+		}
+		
+		UmountThread t = new UmountThread(fileName, umountListener);
+		umountThreads.add(t);
+		t.start();
+
 		return true;
 	}
 
@@ -75,6 +123,8 @@ public class StorageManagerImpl extends StorageManager {
 			
 			if (val == null)
 			{
+				// simulate mounting after 500ms delay
+				
 				try {
 					Thread.sleep(500);
 				} catch (InterruptedException e) {
@@ -88,7 +138,69 @@ public class StorageManagerImpl extends StorageManager {
 			}
 			else
 			{
+				// find out the mount already exists after 50ms
+				
+				try {
+					Thread.sleep(50);
+				} catch (InterruptedException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+				
 				mountListener.onObbStateChange(fileName, OnObbStateChangeListener.ERROR_ALREADY_MOUNTED);
+			}
+		}
+	}
+	
+	public class UmountThread extends Thread
+	{
+		private final String fileName;
+		
+		private final OnObbStateChangeListener umountListener;
+		
+		public UmountThread(String fileName, OnObbStateChangeListener umountListener)
+		{
+			this.fileName = fileName;
+			this.umountListener = umountListener;
+		}
+		
+		public String getThreadIdentifier()
+		{
+			return fileName;
+		}
+		
+		public void run()
+		{
+			String val = mounts.get(fileName);
+			
+			if (val != null)
+			{
+				// simulate unmounting after 600ms delay
+				
+				try {
+					Thread.sleep(600);
+				} catch (InterruptedException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+				
+				mounts.remove(fileName);
+				
+				umountListener.onObbStateChange(fileName, OnObbStateChangeListener.UNMOUNTED);
+				
+			}
+			else
+			{
+				// find out the mount does not exist after 40ms
+				
+				try {
+					Thread.sleep(40);
+				} catch (InterruptedException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+				
+				umountListener.onObbStateChange(fileName, OnObbStateChangeListener.ERROR_NOT_MOUNTED);
 			}
 		}
 	}
