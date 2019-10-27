@@ -65,7 +65,11 @@ public class StorageManagerImpl extends StorageManager {
 		
 		String val = mounts.get(fileName);
 
-		// returning null is ok if there is no mount
+		if (val == null)
+		{
+			throw new NullPointerException("Unexpected NULL path for mounted OBB!");
+		}
+
 		return val;
 	}
 
@@ -132,6 +136,7 @@ public class StorageManagerImpl extends StorageManager {
 					e.printStackTrace();
 				}
 				
+				// only add to list after mount time has passed
 				mounts.put(fileName, fileName+".mounted");
 				
 				mountListener.onObbStateChange(fileName, OnObbStateChangeListener.MOUNTED);
@@ -176,7 +181,7 @@ public class StorageManagerImpl extends StorageManager {
 			if (val != null)
 			{
 				// simulate unmounting after 600ms delay
-				
+
 				try {
 					Thread.sleep(600);
 				} catch (InterruptedException e) {
@@ -184,6 +189,7 @@ public class StorageManagerImpl extends StorageManager {
 					e.printStackTrace();
 				}
 				
+				// only remove from list when umount wait time passed
 				mounts.remove(fileName);
 				
 				umountListener.onObbStateChange(fileName, OnObbStateChangeListener.UNMOUNTED);
