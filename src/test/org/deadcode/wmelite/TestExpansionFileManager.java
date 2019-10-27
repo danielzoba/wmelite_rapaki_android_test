@@ -5,7 +5,6 @@ import org.deadcode.wmelite.ExpansionFileManager;
 import android.content.Context;
 import android.os.Handler;
 import android.os.storage.StorageManager;
-import android.util.Log;
 
 public class TestExpansionFileManager {
 
@@ -14,6 +13,8 @@ public class TestExpansionFileManager {
 		@Override
 		public void sendEmptyMessage(int i) {
 			System.out.println("MainThreadRunHandler received new message!");
+			
+			assert (i == 1);
 		}
 	};
 	
