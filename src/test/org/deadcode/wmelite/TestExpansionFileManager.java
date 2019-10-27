@@ -3,6 +3,7 @@ package test.org.deadcode.wmelite;
 import org.deadcode.wmelite.ExpansionFileManager;
 
 import android.os.Handler;
+import android.os.Message;
 import android.os.storage.StorageManager;
 
 public class TestExpansionFileManager {
@@ -12,10 +13,10 @@ public class TestExpansionFileManager {
 	public Handler mainThreadRunHandler = new Handler()
 	{
 		@Override
-		public void sendEmptyMessage(int i) {
+		public void handleMessage(Message msg) {
 			System.out.println(">>>>>>>>> MainThreadRunHandler received new message!");
 			
-			assert (i == 1);
+			assert (msg.what == 1);
 			
 			assert (e != null);
 			assert (e.getObbMountPath() != null);
