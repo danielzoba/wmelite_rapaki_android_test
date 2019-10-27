@@ -10,6 +10,8 @@ public abstract class OnObbStateChangeListener {
 	
 	public static final int UNMOUNTED             = 0x00000002;
 	
+	public static final int ERROR_INTERNAL        = 0x00000014;
+	
 	abstract public void onObbStateChange (String path, 
             int state);
 }
